@@ -12,6 +12,7 @@
 #            marketplace), MCP servers (playwright puppeteer datadog sonarqube
 #            teams-mcp databricks/ai-dev-kit), personal Claude config from
 #            claude/ (hooks, skills, settings.json merge, gitignored private/),
+#            agent tools (private repository, only with access),
 #            codegraph, claude-auto-retry
 #            macOS only: Ghostty, 1Password (+CLI), Rectangle, JetBrains
 #            Toolbox, Ice, OrbStack, Stats, Claude Code cask,
@@ -652,6 +653,18 @@ if command -v claude >/dev/null 2>&1; then
     else
       echo "    note: run /starship inside claude once to finish statusline setup"
     fi
+
+    # >>> agent tools >>>
+    # Private repository: cloned with your own git login, skipped without access.
+    # Its installer switches the plugin on for the projects beside it only.
+    AGENT_TOOLS_RC=0
+    uv run --no-project python "$CLAUDE_SRC/agent_tools.py" || AGENT_TOOLS_RC=$?
+    case "$AGENT_TOOLS_RC" in
+      0) echo "    agent tools up to date" ;;
+      3) skip "agent tools" "no access to xfanth/agent-tools, or no network; if you have access, run 'gh auth login', then re-run" ;;
+      *) fail "agent tools" ;;
+    esac
+    # <<< agent tools <<<
   else
     skip "Claude config files" "claude/ dir not found next to setup.sh"
   fi

@@ -24,3 +24,5 @@ claude/private/
 results*
 llm-bench/llm_bench/__pycache__/
 llm-bench/tests/__pycache__/
+tests/__pycache__/
+claude/__pycache__/

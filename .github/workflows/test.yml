@@ -1,0 +1,29 @@
+name: test
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  agent-tools:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+      - name: Read setup.sh
+        if: runner.os != 'Windows'
+        run: bash -n setup.sh
+      - name: Test the agent tools step
+        run: uv run --no-project python -X utf8 -m unittest -v tests.test_agent_tools
+      - name: No access to the private repository is a skip
+        shell: bash
+        run: |
+          rc=0
+          uv run --no-project python claude/agent_tools.py || rc=$?
+          test "$rc" -eq 3

@@ -55,7 +55,7 @@ Both scripts are designed to run start-to-finish with **zero mid-run prompts**:
 | 8 | **Sudo + 1Password SSH agent** | Touch ID for sudo (macOS `pam.d/sudo_local`). Writes the 1Password `IdentityAgent` to `~/.ssh/config` (macOS/Linux only — WSL needs a manual relay). |
 | 9 | **Git** | `delta` pager everywhere; SSH commit signing via 1Password's `op-ssh-sign` wherever it's found. |
 | 10 | **uv** | Installs a default managed CPython. |
-| 11 | **Claude plugins** | Installs [oh-my-claudecode](https://github.com/Yeachan-Heo/oh-my-claudecode), [starship-claude](https://github.com/martinemde/starship-claude), [astral](https://github.com/astral-sh/claude-code-plugins), [context-mode](https://github.com/mksglu/context-mode), [remember](https://github.com/Digital-Process-Tools/claude-marketplace), [ponytail](https://github.com/DietrichGebert/ponytail), the [ty](https://github.com/ilepn/ty-lsp-claude-code) LSP (from a local clone), plus the [codegraph](https://github.com/colbymchenry/codegraph) CLI wired to Claude. |
+| 11 | **Claude plugins** | Installs [oh-my-claudecode](https://github.com/Yeachan-Heo/oh-my-claudecode), [starship-claude](https://github.com/martinemde/starship-claude), [astral](https://github.com/astral-sh/claude-code-plugins), [context-mode](https://github.com/mksglu/context-mode), [remember](https://github.com/Digital-Process-Tools/claude-marketplace), [ponytail](https://github.com/DietrichGebert/ponytail), the [ty](https://github.com/ilepn/ty-lsp-claude-code) LSP (from a local clone), plus the [codegraph](https://github.com/colbymchenry/codegraph) CLI wired to Claude. Then the [agent tools](#agent-tools), if you have access. |
 | 12 | **Claude MCP** | Registers [playwright](https://github.com/microsoft/playwright-mcp) and [puppeteer](https://github.com/merajmehrabi/puppeteer-mcp-server) MCP servers (user scope, via `npx -y`). |
 | 13 | **`claude-auto-retry`** | The auto-resume layer — see [below](#claude-auto-retry). |
 
@@ -70,7 +70,7 @@ Both scripts are designed to run start-to-finish with **zero mid-run prompts**:
 | 5 | **Starship** | `catppuccin-powerline` preset. |
 | 6 | **Git** | `delta` pager + SSH signing via 1Password's `op-ssh-sign.exe`. |
 | 7 | **uv** | Default managed CPython. |
-| 8 | **Claude plugins** | Same set as POSIX (minus `codegraph`, whose installer is POSIX-only). |
+| 8 | **Claude plugins** | Same set as POSIX (minus `codegraph`, whose installer is POSIX-only). Then the [agent tools](#agent-tools), if you have access. |
 | 9 | **Claude MCP** | `playwright` + `puppeteer`. |
 | 10 | **auto-retry** | Skipped — tmux-based; use WSL for auto-resume. |
 
@@ -106,6 +106,19 @@ The generated zshrc is where most of the daily-experience magic lives. In order:
 - **macOS GNU→BSD shims** — `reconcile` expects GNU `pgrep -af` / a Linux `ps comm`. The script drops private `pgrep`/`ps` shims into `~/.claude-auto-retry/bin/` (off the global PATH), and adds a `claude-auto-retry()` zsh wrapper so manual runs use them too. Keeps the fixes across package updates.
 
 > `claude-auto-retry` is **POSIX-only** (it depends on tmux). On native Windows, `setup.ps1` skips it and points you to WSL.
+
+---
+
+## Agent tools
+
+`xfanth/agent-tools` is a **private** repository with Claude Code skills and rules. If you have no access or no network, the step is skipped with one line and nothing changes.
+
+With access, [`claude/agent_tools.py`](../claude/agent_tools.py) does the same on every platform:
+
+1. Clones the repository to `~/source/personal/agent-tools`, or updates it with `git pull --ff-only`. Your own commits there are never overwritten.
+2. Runs the repository's own `install.py`, which switches the tools on for the projects in `~/source/personal` only. Other projects do not get them.
+
+It uses the GitHub login that git already has, and never asks for one. On a new machine that login is missing in the first run: run `gh auth login`, then the setup script again.
 
 ---
 
