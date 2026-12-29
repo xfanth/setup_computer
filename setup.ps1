@@ -1,4 +1,4 @@
-# setup.ps1 — one-shot terminal environment bootstrap for native Windows
+﻿# setup.ps1 — one-shot terminal environment bootstrap for native Windows
 #
 # Run from PowerShell (winget required — built in on Windows 10/11):
 #   powershell -ExecutionPolicy Bypass -File setup.ps1
@@ -7,7 +7,8 @@
 #            btop4win nodejs-lts uv awscli git 1password (+CLI)
 #            jetbrains-toolbox powertoys jetbrains-mono-nerd-font;
 #            Claude Code (native installer), PSFzf + PSReadLine profile,
-#            uv-managed Python, Claude Code plugins, MCP servers
+#            uv-managed Python, Claude Code plugins, MCP servers,
+#            agent tools (private repository, only with access)
 # Writes   : $PROFILE.CurrentUserAllHosts (PowerShell profile)
 #            ~\.config\starship.toml
 #            ~\.gitconfig (SSH commit signing via 1Password, delta pager)
@@ -226,6 +227,18 @@ if (Get-Command claude -ErrorAction SilentlyContinue) {
     Pop-Location
 
     Skip-Tool 'codegraph' 'installer is POSIX-shell only; use WSL, or install manually if a Windows build appears'
+
+    # >>> agent tools >>>
+    # Private repository: cloned with your own git login, skipped without access.
+    # Its installer switches the plugin on for the projects beside it only.
+    $global:LASTEXITCODE = 1  # a missing uv leaves the old exit code
+    uv run --no-project python "$PSScriptRoot\claude\agent_tools.py"
+    switch ($LASTEXITCODE) {
+        0 { Write-Host '    agent tools up to date' }
+        3 { Skip-Tool 'agent tools' "no access to xfanth/agent-tools, or no network; if you have access, run 'gh auth login', then re-run" }
+        default { Write-Host '    warn: agent tools failed; re-run this script' }
+    }
+    # <<< agent tools <<<
 } else {
     Write-Host "    warn: claude not on PATH yet; open a new terminal and re-run this script"
 }
